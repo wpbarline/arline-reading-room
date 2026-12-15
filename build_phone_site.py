@@ -17,7 +17,8 @@ html=html.replace("$('prepare').textContent='Prepare read-aloud'","$('prepare').
 html=html.replace('</main></div>', '<p class="install-help">Install on iPhone: open this site in Safari, tap Share, then Add to Home Screen. On Android: use Install app or your browser’s Add to Home screen menu.</p></main></div>')
 html=html.replace('</style>','.install-help{color:var(--muted);line-height:1.6;font-size:14px;padding:18px 0}</style>',1)
 html=html.replace('accept=".txt,.md,.docx"','accept=".txt,.md"')
-(SITE/'index.html').write_text(html,encoding='utf-8')
+(SITE/'advanced.html').write_text(html,encoding='utf-8')
+shutil.copyfile(ROOT/'phone-simple.html',SITE/'index.html')
 for file in ['annotations.js','annotations.css','phone-platform.js']:shutil.copyfile(ROOT/file,SITE/file)
 shutil.copytree(ROOT/'icons',SITE/'icons',dirs_exist_ok=True)
 manifest=json.loads((ROOT/'manifest.webmanifest').read_text(encoding='utf-8'))
@@ -44,8 +45,8 @@ for file in sorted((ROOT/'results').glob('*/recording.json'),reverse=True):
     recordings.append(row);shutil.copyfile(wav,audio_dir/(file.parent.name+'.wav'))
 write_json(DATA/'recordings.json',{'recordings':recordings})
 write_json(DATA/'voices.json',{'voices':[{'id':'chatterbox:builtin','label':'Chatterbox Turbo · saved readings'},{'id':'kokoro:af_heart','label':'Kokoro Heart · saved readings'},{'id':'windows:zira','label':'Windows Zira · saved readings'}]})
-revision=hashlib.sha256(''.join((SITE/f).read_text(encoding='utf-8') for f in ['index.html','annotations.js','phone-platform.js']).encode()+b''.join(p.read_bytes() for p in sorted(DATA.glob('*.json')) if p.name!='release.json')).hexdigest()[:12]
-shell=['./','./index.html','./manifest.webmanifest','./annotations.js','./annotations.css','./phone-platform.js','./icons/icon-192.png','./icons/icon-512.png']+['./data/'+p.name for p in sorted(DATA.glob('*.json'))]
+revision=hashlib.sha256(''.join((SITE/f).read_text(encoding='utf-8') for f in ['index.html','advanced.html','annotations.js','phone-platform.js']).encode()+b''.join(p.read_bytes() for p in sorted(DATA.glob('*.json')) if p.name!='release.json')).hexdigest()[:12]
+shell=['./','./index.html','./advanced.html','./manifest.webmanifest','./annotations.js','./annotations.css','./phone-platform.js','./icons/icon-192.png','./icons/icon-512.png']+['./data/'+p.name for p in sorted(DATA.glob('*.json'))]
 sw=(ROOT/'phone-sw.js').read_text(encoding='utf-8').replace('__REVISION__',revision).replace('__SHELL__',json.dumps(shell))
 (SITE/'sw.js').write_text(sw,encoding='utf-8')
 write_json(DATA/'release.json',{'revision':revision,'built':datetime.datetime.now(datetime.timezone.utc).isoformat(),'publication':'Full recovered drafts publicly shared at Scott’s request; competing drafts are preserved, not adopted as a final manuscript.'})
