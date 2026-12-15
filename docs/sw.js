@@ -1,5 +1,5 @@
-const CACHE='arline-phone-manuscripts-v1';
-const SHELL=["./","./index.html","./manifest.webmanifest","./annotations.js","./annotations.css","./phone-platform.js","./icons/icon-192.png","./icons/icon-512.png","./data/book-guide.json","./data/book-premise.json","./data/book-story.json","./data/library.json","./data/recordings.json","./data/release.json","./data/voices.json","./data/book-selena.json","./data/book-joyce.json","./data/book-herman.json","./data/book-lisa-gilda.json"];
+const CACHE='arline-phone-simple-v1';
+const SHELL=["./","./index.html","./manifest.webmanifest","./annotations.js","./annotations.css","./phone-platform.js","./icons/icon-192.png","./icons/icon-512.png","./data/book-guide.json","./data/book-premise.json","./data/book-story.json","./data/library.json","./data/recordings.json","./data/release.json","./data/voices.json","./data/book-selena.json","./data/book-joyce.json","./data/book-herman.json","./data/book-lisa-gilda.json","./advanced.html"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('arline-phone-')&&k!==CACHE).map(async k=>{const old=await caches.open(k),fresh=await caches.open(CACHE);for(const request of await old.keys())if(new URL(request.url).pathname.includes('/audio/')){try{await fresh.put(request,await old.match(request));}catch{}}await caches.delete(k);}))).then(()=>self.clients.claim())));
 async function recording(request){
