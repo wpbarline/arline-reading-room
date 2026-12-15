@@ -31,7 +31,9 @@ for key,path in list(paths.items()):
     working=content/path.name
     if not working.exists():shutil.copyfile(path,working)
     paths[key]=working
+paths.update({"selena":content/"the-mysterious-selena.md","joyce":content/"joyce-mcferson.md","herman":content/"herman-stanford.md","lisa-gilda":content/"lisa-and-gilda.md"})
 library=[{'id':'story','title':'The AI Stands Accused','subtitle':'Recovered scenes, drafts & author notes'},{'id':'guide','title':'The story at a glance','subtitle':'A short guide to the recovered plot'},{'id':'premise','title':'Brenda: consciousness & prison','subtitle':'Arline’s preserved story notes'}]
+library.extend([{"id":"selena","title":"The Mysterious","subtitle":"Selena and her supernatural abilities"},{"id":"joyce","title":"Joyce McFerson","subtitle":"Recovered manuscript and alternate drafts"},{"id":"herman","title":"The Phobia Story","subtitle":"Herman Stanford and his family"},{"id":"lisa-gilda","title":"Lisa and Gilda","subtitle":"Recovered story fragment"}])
 write_json(DATA/'library.json',{'books':library})
 for key,path in paths.items():write_json(DATA/f'book-{key}.json',{'text':path.read_text(encoding='utf-8'),'name':path.name})
 recordings=[];audio_dir=SITE/'audio';audio_dir.mkdir(exist_ok=True)
@@ -42,7 +44,7 @@ for file in sorted((ROOT/'results').glob('*/recording.json'),reverse=True):
     recordings.append(row);shutil.copyfile(wav,audio_dir/(file.parent.name+'.wav'))
 write_json(DATA/'recordings.json',{'recordings':recordings})
 write_json(DATA/'voices.json',{'voices':[{'id':'chatterbox:builtin','label':'Chatterbox Turbo · saved readings'},{'id':'kokoro:af_heart','label':'Kokoro Heart · saved readings'},{'id':'windows:zira','label':'Windows Zira · saved readings'}]})
-revision=hashlib.sha256(''.join((SITE/f).read_text(encoding='utf-8') for f in ['index.html','annotations.js','phone-platform.js']).encode()+b''.join((DATA/f).read_bytes() for f in ['book-story.json','recordings.json'])).hexdigest()[:12]
+revision=hashlib.sha256(''.join((SITE/f).read_text(encoding='utf-8') for f in ['index.html','annotations.js','phone-platform.js']).encode()+b''.join(p.read_bytes() for p in sorted(DATA.glob('*.json')) if p.name!='release.json')).hexdigest()[:12]
 shell=['./','./index.html','./manifest.webmanifest','./annotations.js','./annotations.css','./phone-platform.js','./icons/icon-192.png','./icons/icon-512.png']+['./data/'+p.name for p in sorted(DATA.glob('*.json'))]
 sw=(ROOT/'phone-sw.js').read_text(encoding='utf-8').replace('__REVISION__',revision).replace('__SHELL__',json.dumps(shell))
 (SITE/'sw.js').write_text(sw,encoding='utf-8')
