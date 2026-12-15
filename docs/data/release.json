@@ -1,5 +1,6 @@
 {
-  "revision": "manuscripts-v1",
+  "revision": "simple-v1",
   "built": "2026-12-15",
-  "publication": "Four recovered manuscripts added to the public reading room at the user's request. Original private archive unchanged; drafts and uncertainty markers retained."
+  "publication": "Four recovered manuscripts added to the public reading room at the user's request. Original private archive unchanged; drafts and uncertainty markers retained.",
+  "interface": "Large-print bookshelf and device read-aloud; original interface available under More options."
 }
